@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Allowance Budget Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .sheet-table th {
+            background-color: #f8fafc;
+            text-align: left;
+            padding: 12px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #64748b;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .sheet-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .currency-symbol::before {
+            content: '₱';
+            margin-right: 2px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-6xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="bg-slate-800 p-6 text-white">
+            <h1 class="text-2xl font-bold">Student Allowance Budget Planner</h1>
+            <p class="text-slate-400 text-sm">Maximize your money and track your daily spending limits.</p>
+        </div>
+
+        <div id="section-allowance" class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                    <label class="block text-xs font-bold text-blue-600 uppercase mb-1">Weekly Allowance</label>
+                    <div class="flex items-center text-2xl font-bold text-blue-900">
+                        <span class="mr-1">₱</span>
+                        <input type="number" id="weekly-allowance" value="1000" oninput="calculateAllowance()" class="bg-transparent border-none focus:ring-0 w-full outline-none">
+                    </div>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg border border-green-100">
+                    <label class="block text-xs font-bold text-green-600 uppercase mb-1">Target Savings (15%)</label>
+                    <div class="text-2xl font-bold text-green-900 currency-symbol" id="savings-display">150.00</div>
+                </div>
+                <div class="bg-amber-50 p-4 rounded-lg border border-amber-100">
+                    <label class="block text-xs font-bold text-amber-600 uppercase mb-1">Daily Spending Limit</label>
+                    <div class="text-2xl font-bold text-amber-900 currency-symbol" id="daily-limit-display">170.00</div>
+                </div>
+            </div>
+
+            <h2 class="text-lg font-bold text-slate-800 mb-4">Allocation Strategy</h2>
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                <table class="w-full sheet-table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Suggested %</th>
+                            <th>Amount (₱)</th>
+                            <th>Strategy / Tip</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allowance-body">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data for Allowance
+        const allowanceCategories = [
+            { name: "Transportation", percent: 20, tip: "Try to walk short distances; use student discount." },
+            { name: "Meals & Snacks", percent: 40, tip: "Pack lunch from home at least 3 days a week." },
+            { name: "School Supplies", percent: 10, tip: "Bulk buy pens/paper; use school library resources." },
+            { name: "Savings", percent: 15, tip: "Deposit this immediately when you get your allowance." },
+            { name: "Emergency Fund", percent: 5, tip: "For unexpected jeepney fare hikes or project materials." },
+            { name: "Wants / Leisure", percent: 10, tip: "Reward yourself with a small treat on Fridays." }
+        ];
+
+        function calculateAllowance() {
+            const allowance = parseFloat(document.getElementById('weekly-allowance').value) || 0;
+            const body = document.getElementById('allowance-body');
+            body.innerHTML = '';
+
+            let totalSpent = 0;
+            allowanceCategories.forEach(cat => {
+                const amount = (allowance * cat.percent) / 100;
+                totalSpent += amount;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="font-medium text-slate-700">${cat.name}</td>
+                    <td class="text-slate-500">${cat.percent}%</td>
+                    <td class="font-bold text-slate-900 currency-symbol">${amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="text-xs text-slate-500 italic">${cat.tip}</td>
+                `;
+                body.appendChild(row);
+            });
+
+            // Summary calculations
+            document.getElementById('savings-display').innerText = (allowance * 0.15).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            // Daily limit (Allowance - Savings) / 5 school days
+            const spendable = allowance - (allowance * 0.15);
+            const dailyLimit = spendable / 5;
+            document.getElementById('daily-limit-display').innerText = dailyLimit.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
+        // Initialize
+        window.onload = () => {
+            calculateAllowance();
+        };
+    </script>
+</body>
+</html>
